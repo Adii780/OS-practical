@@ -1,0 +1,123 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int main()
+{
+    int n, i, j, head, a[20], temp;
+    int total, current, min, pos;
+    int visited[20] = {0};
+
+    printf("Enter number of requests: ");
+    scanf("%d", &n);
+
+    printf("Enter request queue:\n");
+    for(i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    printf("Enter initial head position: ");
+    scanf("%d", &head);
+
+    // SSTF
+    current = head;
+    total = 0;
+
+    printf("\nSSTF Order: %d ", head);
+
+    for(i = 0; i < n; i++)
+    {
+        min = 9999;
+        pos = -1;
+
+        for(j = 0; j < n; j++)
+        {
+            if(!visited[j] && abs(current - a[j]) < min)
+            {
+                min = abs(current - a[j]);
+                pos = j;
+            }
+        }
+
+        visited[pos] = 1;
+        total += abs(current - a[pos]);
+        current = a[pos];
+
+        printf("%d ", current);
+    }
+
+    printf("\nSSTF Total Head Movement = %d\n", total);
+
+    // Sort requests
+    for(i = 0; i < n-1; i++)
+        for(j = 0; j < n-i-1; j++)
+            if(a[j] > a[j+1])
+            {
+                temp = a[j];
+                a[j] = a[j+1];
+                a[j+1] = temp;
+            }
+
+    // SCAN (towards higher cylinders first)
+    total = 0;
+    current = head;
+
+    printf("\nSCAN Order: %d ", head);
+
+    for(i = 0; i < n; i++)
+        if(a[i] >= head)
+        {
+            total += abs(current - a[i]);
+            current = a[i];
+            printf("%d ", current);
+        }
+
+    total += abs(current - 199);
+    current = 199;
+    printf("199 ");
+
+    for(i = n-1; i >= 0; i--)
+        if(a[i] < head)
+        {
+            total += abs(current - a[i]);
+            current = a[i];
+            printf("%d ", current);
+        }
+
+    printf("\nSCAN Total Head Movement = %d\n", total);
+
+    // C-LOOK (towards higher cylinders first)
+    total = 0;
+    current = head;
+
+    printf("\nC-LOOK Order: %d ", head);
+
+    int first = -1;
+
+    for(i = 0; i < n; i++)
+        if(a[i] >= head)
+        {
+            if(first == -1)
+                first = i;
+
+            total += abs(current - a[i]);
+            current = a[i];
+            printf("%d ", current);
+        }
+
+    if(first > 0)
+    {
+        total += abs(current - a[0]);
+        current = a[0];
+        printf("%d ", current);
+
+        for(i = 1; i < first; i++)
+        {
+            total += abs(current - a[i]);
+            current = a[i];
+            printf("%d ", current);
+        }
+    }
+
+    printf("\nC-LOOK Total Head Movement = %d\n", total);
+
+    return 0;
+}

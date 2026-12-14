@@ -1,0 +1,66 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <string.h>
+#include <sys/wait.h>
+
+int main()
+{
+    int fd1, fd2;
+    char message[100];
+    char result[100];
+
+    mkfifo("pipe1", 0666);
+    mkfifo("pipe2", 0666);
+
+    if(fork() == 0)
+    {
+        fd1 = open("pipe1", O_RDONLY);
+        read(fd1, message, sizeof(message));
+        close(fd1);
+
+        int chars = strlen(message);
+        int words = 0, lines = 1;
+
+        for(int i = 0; message[i] != '\0'; i++)
+        {
+            if(message[i] == ' ')
+                words++;
+        }
+        words++;
+
+        FILE *fp = fopen("output.txt", "w");
+        fprintf(fp, "Characters = %d\nWords = %d\nLines = %d\n",
+                chars, words, lines);
+        fclose(fp);
+
+        sprintf(result, "Characters = %d, Words = %d, Lines = %d",
+                chars, words, lines);
+
+        fd2 = open("pipe2", O_WRONLY);
+        write(fd2, result, strlen(result) + 1);
+        close(fd2);
+    }
+    else
+    {
+        printf("Enter a message: ");
+        fgets(message, sizeof(message), stdin);
+        message[strcspn(message, "\n")] = '\0';
+
+        fd1 = open("pipe1", O_WRONLY);
+        write(fd1, message, strlen(message) + 1);
+        close(fd1);
+
+        fd2 = open("pipe2", O_RDONLY);
+        read(fd2, result, sizeof(result));
+        close(fd2);
+
+        wait(NULL);
+        printf("\nChild Process Result:\n%s\n", result);
+    }
+
+    return 0;
+}
